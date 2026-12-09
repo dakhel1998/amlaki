@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="{% if rtl %}ar{% else %}en{% endif %}" dir="{% if rtl %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="utf-8">
+<title>{{ report.title }}</title>
+<style>
+  @page { size: A4 landscape; margin: 14mm 10mm; @bottom-center { content: counter(page) " / " counter(pages); font-size: 9px; color: #6b7280; } }
+  body { font-family: "Noto Sans Arabic", "Noto Naskh Arabic", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; color: #111827; font-size: 11px; }
+  h1 { font-size: 18px; margin: 0 0 4px; color: #1e3a5f; }
+  .sub { color: #6b7280; margin-bottom: 14px; font-size: 11px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #1e3a5f; color: #fff; font-weight: 600; padding: 6px 5px; font-size: 10.5px; }
+  td { padding: 5px; border-bottom: 1px solid #e5e7eb; font-size: 10.5px; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  td.num { direction: ltr; text-align: {% if rtl %}left{% else %}right{% endif %}; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tfoot td { font-weight: 700; background: #f3f4f6; border-top: 2px solid #1e3a5f; }
+  .notes { margin-top: 12px; color: #6b7280; font-size: 10px; }
+  .empty { text-align: center; color: #9ca3af; padding: 24px; }
+  @media print { .noprint { display: none; } }
+</style>
+</head>
+<body>
+  <h1>{{ report.title }}</h1>
+  <div class="sub">{{ report.subtitle }}</div>
+  <table>
+    <thead><tr>{% for c in cols %}<th>{{ c.label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>{% for cell, is_num in row %}<td{% if is_num %} class="num"{% endif %}>{{ cell }}</td>{% endfor %}</tr>
+      {% empty %}
+      <tr><td class="empty" colspan="{{ cols|length }}">{% if rtl %}لا توجد بيانات{% else %}No data{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+    {% if total_cells %}
+    <tfoot><tr>{% for cell in total_cells %}<td>{{ cell }}</td>{% endfor %}</tr></tfoot>
+    {% endif %}
+  </table>
+  {% for n in report.notes %}<div class="notes">* {{ n }}</div>{% endfor %}
+  {% if auto_print %}<script>window.onload = function () { window.print(); };</script>{% endif %}
+</body>
+</html>
